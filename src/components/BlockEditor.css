@@ -1,0 +1,107 @@
+.block-container {
+  position: relative;
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+}
+
+.block-wrapper {
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+  min-height: 28px;
+  padding: 2px 0;
+}
+
+.block-bullet {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+  color: #c0c0c0;
+  transition: all 0.15s ease;
+  position: relative;
+  margin-right: 2px;
+}
+
+.block-bullet:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+  border-radius: 3px;
+}
+
+.block-bullet.has-children {
+  cursor: pointer;
+}
+
+.block-bullet.has-children .bullet-icon {
+  transition: transform 0.15s ease;
+}
+
+.block-bullet.collapsed .bullet-icon {
+  transform: rotate(-90deg);
+}
+
+.block-bullet .bullet-icon {
+  font-size: 18px;
+  line-height: 1;
+  display: block;
+}
+
+.block-editor {
+  flex: 1;
+  min-height: 24px;
+  line-height: 1.5;
+  padding: 2px 8px;
+  border-radius: 3px;
+  outline: none;
+  border: 1px solid transparent;
+  transition: all 0.1s ease;
+  font-size: 15px;
+  color: #3c3c3c;
+  background: transparent;
+  cursor: text;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.block-editor:hover {
+  background-color: rgba(0, 0, 0, 0.02);
+}
+
+.block-editor.editing {
+  background-color: rgba(255, 255, 255, 0.8);
+  border-color: rgba(0, 0, 0, 0.06);
+}
+
+.block-editor:focus {
+  background-color: rgba(255, 255, 255, 0.9);
+  border-color: rgba(0, 0, 0, 0.08);
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.1);
+}
+
+.block-editor:empty::before {
+  content: attr(data-placeholder);
+  color: #a0a0a0;
+  font-style: italic;
+  pointer-events: none;
+  position: absolute;
+}
+
+.block-editor:focus:empty::before {
+  color: #c0c0c0;
+}
+
+/* Remove focus ring on contentEditable in Firefox */
+.block-editor:focus-visible {
+  outline: none;
+}
+
+/* Smoother text rendering */
+.block-editor {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
