@@ -1,4 +1,5 @@
-import React, { useRef, useEffect, useState, KeyboardEvent } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import type { Block } from '../types/block';
 import './BlockEditor.css';
 
@@ -22,7 +23,6 @@ interface BlockEditorProps {
 
 export const BlockEditor: React.FC<BlockEditorProps> = ({
   block,
-  blocks,
   depth,
   isFocused,
   onUpdate,

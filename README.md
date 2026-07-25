@@ -1,147 +1,99 @@
-# Outliner POC
+# Vocal Trainer
 
-A Logseq-inspired outliner editor prototype built with React and TypeScript. This project demonstrates a fully functional block-based editor with hierarchical organization, keyboard navigation, and a clean, minimal interface.
+A browser-based vocal warm-up tool: a full 88-key piano, a melody you set yourself, and a loop
+that can walk that melody up and down through your range one semitone at a time.
 
-## 🚀 Demo
+No samples, no audio libraries, no network calls — the piano is synthesised with the Web Audio
+API and everything runs locally.
 
-Try it locally by running:
 ```bash
 npm install
-npm run dev
+npm run dev     # http://localhost:5173
 ```
 
-## ✨ Features
+## What it does
 
-### Core Editing
-- **Block-based editing**: Each thought or idea is a separate block
-- **Hierarchical structure**: Infinite nesting of blocks with parent-child relationships
-- **Real-time updates**: Smooth, responsive editing experience
-- **Natural text input**: ContentEditable implementation that feels native
+**88-key keyboard (A0–C8)** — click any key to hear it. Keys light up as the melody plays, and
+the view follows the melody if auto-transpose walks it off screen.
 
-### Keyboard Navigation
-- **Enter**: Create a new sibling block below
-- **Cmd/Ctrl + Enter**: Create a child block (nested)
-- **Tab**: Indent block (make it a child of the block above)
-- **Shift + Tab**: Outdent block (move up one level)
-- **Backspace** (on empty block): Delete the current block
-- **Arrow Up/Down**: Navigate between blocks
-- **Click bullet point**: Collapse/expand blocks with children
+**Set a melody.** In *Write* mode, clicking a key drops that note into the highlighted slot and
+steps forward, so you can enter a phrase as fast as you can click it. `Rest` leaves a gap, `Hold`
+extends the previous note across another slot. Click any slot to move the cursor; right-click to
+erase. Switch to *Try out* to audition keys without editing.
 
-### User Experience
-- **Focus management**: Maintains focus when creating, indenting, or navigating blocks
-- **Cursor preservation**: Keeps cursor position when performing operations
-- **Visual feedback**: Hover and focus states for better interaction clarity
-- **Collapsible sections**: Hide/show child blocks to focus on specific areas
-- **Clean aesthetics**: Minimalist design inspired by Logseq
+**Tempo, metre and length.** Tempo 30–208 BPM, 4/4 out of the box plus 3/4, 2/4, 5/4 and 6/8,
+1–8 bars, and a grid of quarters, eighths, triplets or sixteenths. Changing the grid re-places the
+melody in musical time rather than in slots, so eighths → sixteenths keeps the phrase intact.
 
-## 🛠️ Tech Stack
+**Loop and transpose.** The melody repeats indefinitely. Turn on auto-transpose and each repeat
+moves by 1–3 semitones — up and back down, up-and-restart, or down-and-restart — over a span you
+choose, with 1–4 repeats per key. This is the part that makes it a warm-up rather than a metronome:
+set a five-tone scale, hit play, and sing along as it climbs.
 
-- **React 18** - UI library
-- **TypeScript** - Type safety and better DX
-- **Vite** - Fast build tool and dev server
-- **CSS** - Custom styling (no UI framework dependencies)
+**Sound.** Piano tone (struck, decaying) or a sustained tone with gentle vibrato, which is easier
+to match with your voice. Metronome click with an accent on beat one, and a 0/1/2-bar count-in.
 
-## 📁 Project Structure
+**Presets** for eight standard exercises: sustained tone, five-tone scale, descending five-tone,
+major triad, octave arpeggio, octave slide, major scale up-and-down, and minor-third call. They
+load at whatever starting note you pick; changing the starting note afterwards moves the whole
+exercise into the new key.
+
+Settings and the current melody are saved to `localStorage`.
+
+### Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| `Space` | Play / stop |
+| `R` | Rest at cursor |
+| `H` | Hold at cursor |
+| `←` `→` | Move cursor |
+| `Backspace` | Erase previous slot |
+
+## How it works
 
 ```
-src/
+src/vocal-trainer/
+├── VocalTrainer.tsx        # app state, controls, layout
 ├── components/
-│   ├── BlockEditor.tsx      # Individual block editor component
-│   ├── BlockTree.tsx        # Recursive block tree renderer
-│   └── Outliner.tsx         # Main outliner container
+│   ├── Piano.tsx           # 88-key layout, highlighting, auto-scroll
+│   └── StepStrip.tsx       # bar-by-bar melody grid
 ├── hooks/
-│   └── useOutliner.ts       # Core outliner logic and state management
-├── types/
-│   └── block.ts             # TypeScript interfaces
-└── utils/
-    └── blockUtils.ts        # Block manipulation utilities
+│   └── useSequencer.ts     # lookahead scheduler, looping, auto-transpose
+└── lib/
+    ├── audio.ts            # Web Audio voices and metronome
+    ├── melody.ts           # grid model, note runs, resampling
+    ├── notes.ts            # MIDI ↔ name ↔ frequency, keyboard layout
+    └── presets.ts          # warm-up patterns
 ```
 
-## 🏗️ Architecture Decisions
+Timing does not depend on React. `useSequencer` wakes every 25 ms and queues audio events up to
+120 ms ahead against `AudioContext.currentTime`, so the beat stays solid regardless of render
+work; a separate `requestAnimationFrame` loop drains a display queue to move the playhead in sync
+with what you actually hear. Changing tempo, tone or auto-transpose settings takes effect on the
+next scheduled slot without restarting the loop.
 
-### State Management
-- Uses React hooks for local state management
-- Block data stored in a normalized structure (Record<id, Block>)
-- Separate tracking of root block IDs for efficient rendering
+The melody is a flat array of slots — a struck note, a hold, or a rest — which keeps editing,
+resizing and re-gridding simple, while `noteRuns()` collapses it into notes-with-duration for
+playback.
 
-### Component Design
-- **BlockEditor**: Handles individual block editing and keyboard interactions
-- **BlockTree**: Manages recursive rendering of nested blocks
-- **Outliner**: Container component that orchestrates the entire editor
+Piano notes are built from six sine partials with per-partial decay, slight inharmonicity, and a
+decay time that scales with pitch (long and bright in the bass, short up top). The sustained tone
+layers a triangle, a detuned saw and an octave sine under a delayed vibrato LFO.
 
-### Key Implementation Details
-- Uses `contentEditable` for natural text editing
-- Implements custom focus management system with refs
-- Maintains cursor position during structural changes
-- Efficient re-rendering with normalized state structure
+## Tech
 
-## 🚦 Getting Started
-
-### Prerequisites
-- Node.js 18+ 
-- npm or yarn
-
-### Installation
-
-1. Clone the repository:
-```bash
-git clone https://github.com/solanne-io/outliner-poc.git
-cd outliner-poc
-```
-
-2. Install dependencies:
-```bash
-npm install
-```
-
-3. Start the development server:
-```bash
-npm run dev
-```
-
-4. Open your browser to `http://localhost:5173`
-
-### Building for Production
+React 19 · TypeScript · Vite · Web Audio API. No runtime dependencies beyond React.
 
 ```bash
-npm run build
+npm run build    # type-check + production build to dist/
+npm run lint
 ```
 
-The built files will be in the `dist/` directory.
+## Note on this repo
 
-## 🔄 Potential Enhancements
-
-### Features
-- [ ] Markdown support in blocks
-- [ ] Drag and drop to reorder blocks
-- [ ] Multi-block selection
-- [ ] Copy/paste block trees
-- [ ] Undo/redo functionality
-- [ ] Search and filter blocks
-- [ ] Block references and bi-directional linking
-- [ ] Tags and metadata
-- [ ] Export to various formats (Markdown, JSON, etc.)
-
-### Technical Improvements
-- [ ] Persistent storage (localStorage/IndexedDB)
-- [ ] Backend integration for multi-device sync
-- [ ] Performance optimization for large documents
-- [ ] Virtualization for handling thousands of blocks
-- [ ] Collaborative editing (CRDT/OT)
-- [ ] Plugin system for extensibility
-
-## 🤝 Contributing
-
-This is a proof of concept project. Feel free to fork and experiment!
-
-## 📝 License
-
-MIT
-
-## 🙏 Acknowledgments
-
-- Inspired by [Logseq](https://logseq.com/) - A privacy-first, open-source knowledge base
-- Built as a learning exercise to understand outliner mechanics
+This repository previously held an outliner prototype. Those components still live under
+`src/components` and `src/hooks/useOutliner.ts`; `src/App.tsx` now renders the vocal trainer.
 
 ---
 

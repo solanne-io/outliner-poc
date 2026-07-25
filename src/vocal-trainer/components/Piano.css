@@ -1,0 +1,117 @@
+.vt-piano-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 0 10px;
+  scrollbar-color: var(--vt-border) transparent;
+}
+
+.vt-piano {
+  --white-w: 24px;
+  --black-w: 15px;
+  position: relative;
+  height: 168px;
+  width: calc(var(--white-count) * var(--white-w));
+  min-width: 100%;
+  border-radius: 4px 4px 8px 8px;
+  background: #16161c;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  user-select: none;
+  touch-action: pan-x;
+}
+
+.vt-key {
+  position: absolute;
+  top: 0;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font: inherit;
+  transition: background 60ms linear, box-shadow 60ms linear;
+}
+
+.vt-key-white {
+  left: calc(var(--white-index) * var(--white-w));
+  width: var(--white-w);
+  height: 100%;
+  background: linear-gradient(180deg, #fdfdfd 0%, #f1f1f4 82%, #dedee4 100%);
+  border-right: 1px solid #c9c9d2;
+  border-radius: 0 0 4px 4px;
+  z-index: 1;
+  color: #6b6b7a;
+}
+
+.vt-key-black {
+  left: calc(var(--white-index) * var(--white-w) - var(--black-w) / 2);
+  width: var(--black-w);
+  height: 62%;
+  background: linear-gradient(180deg, #3a3a46 0%, #16161c 74%, #26262f 100%);
+  border-radius: 0 0 3px 3px;
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.5);
+  z-index: 2;
+  color: #b9b9c8;
+}
+
+.vt-key-label {
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  padding-bottom: 6px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.vt-key-black .vt-key-label {
+  font-size: 8px;
+  padding-bottom: 4px;
+}
+
+/* Notes used by the current melody get a quiet tint. */
+.vt-key-white.is-in-melody {
+  background: linear-gradient(180deg, #eef4ff 0%, #dfe8fb 82%, #c9d6f2 100%);
+}
+
+.vt-key-black.is-in-melody {
+  background: linear-gradient(180deg, #4a5470 0%, #232a3c 74%, #333c53 100%);
+}
+
+.vt-key.is-root::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--vt-accent-2);
+}
+
+.vt-key-white.is-active {
+  background: linear-gradient(180deg, var(--vt-accent) 0%, var(--vt-accent-deep) 100%);
+  color: #f4f8ff;
+}
+
+.vt-key-black.is-active {
+  background: linear-gradient(180deg, var(--vt-accent) 0%, var(--vt-accent-deep) 100%);
+  color: #f4f8ff;
+}
+
+.vt-key.is-active {
+  box-shadow: 0 0 14px rgba(94, 160, 255, 0.55);
+}
+
+.vt-key:focus-visible {
+  outline: 2px solid var(--vt-accent-2);
+  outline-offset: -2px;
+}
+
+@media (max-width: 900px) {
+  .vt-piano {
+    --white-w: 19px;
+    --black-w: 12px;
+    height: 140px;
+  }
+}

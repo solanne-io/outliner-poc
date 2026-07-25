@@ -1,8 +1,7 @@
-import { Outliner } from './components/Outliner'
-import './App.css'
+import { VocalTrainer } from './vocal-trainer/VocalTrainer'
 
 function App() {
-  return <Outliner />
+  return <VocalTrainer />
 }
 
 export default App
